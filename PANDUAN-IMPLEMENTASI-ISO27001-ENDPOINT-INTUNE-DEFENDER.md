@@ -288,12 +288,24 @@ Sesuai **PROC-03 Bagian 2.4**, patch keamanan berkategori *Critical* dan *High* 
    - *Grace period*: `2` hari.
 4. Perubahan patch OS wajib terdokumentasi dalam log pemeliharaan sesuai form `Form-OP-01 (Change Request)`.
 
-#### B. macOS Software Updates:
-1. Buka Intune > **Devices** > **macOS** > **macOS update policies** > **Create profile**.
-2. Nama: `SEC-POL-MAC-UPDATE-POLICY`.
-3. Pengaturan:
-   - *Critical/Security update behavior*: `Download and install immediately outside active hours`.
-   - *Max deferral period*: `7` hari.
+#### B. macOS Software Updates (Metode Modern - Declarative Device Management / DDM):
+
+> [!IMPORTANT]
+> **Pembaruan Arsitektur Intune (Apple Deprecation Notice):**
+> Menu lama *Legacy macOS update policies* (`Devices > macOS > macOS update policies`) telah **didepresiasi (*deprecated*)** oleh Microsoft/Apple dan tidak dapat lagi digunakan untuk membuat kebijakan baru. Pengelolaan pembaruan macOS kini wajib menggunakan **Declarative Device Management (DDM)** melalui **Settings Catalog** agar pembaruan dapat dipaksakan secara terjadwal langsung di tingkat sistem operasi Apple.
+
+1. Buka Microsoft Intune admin center (`https://intune.microsoft.com`) > **Devices** > **macOS** > **Configuration profiles** > **Create profile**.
+2. Pilih Platform: **macOS** | Profile type: **Settings catalog**.
+3. Nama Policy: `SEC-POL-MAC-DDM-SOFTWARE-UPDATE`.
+4. Klik **Add settings**, kemudian cari dan konfigurasikan kategori berikut:
+   - **Declarative Device Management** > **Software Update**:
+     - **Target OS Version**: Masukkan target versi macOS yang telah diuji (misal: rilis minor/major patch keamanan terbaru).
+     - **Target Date Time**: Tentukan tanggal dan waktu tenggat waktu instalasi paksa (*enforced installation deadline*). macOS akan menampilkan countdown notifikasi sistem kepada user dan melakukan instalasi/restart otomatis saat deadline tercapai (diset maksimal 7–14 hari sesuai SLA **PROC-03 Bagian 2.4**).
+     - **Details URL** (Opsional): Masukkan URL intranet/panduan IT helpdesk internal perusahaan.
+   - *(Opsional - Uji Kompatibilitas Fitur Baru)* **System Configuration** > **Restrictions**:
+     - **Enforced Software Update Major OS Deferred Install Delay**: `14` hari (menunda versi mayor baru untuk validasi aplikasi bisnis, sementara patch keamanan tetap berjalan).
+5. Assign ke grup: `All Corporate macOS Devices`.
+6. Hubungkan dengan **macOS Compliance Policy** (Bagian 5.2) agar Mac yang belum mencapai versi target OS otomatis terdeteksi *Non-Compliant* dan diblokir oleh Conditional Access.
 
 ---
 
