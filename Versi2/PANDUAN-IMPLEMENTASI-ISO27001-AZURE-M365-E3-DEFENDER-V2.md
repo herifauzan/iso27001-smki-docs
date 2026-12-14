@@ -33,7 +33,7 @@ Penyusunan Versi 2.0 ini secara khusus dirancang untuk **menutup temuan kesenjan
 | 6 | **Microsoft Defender for Identity** | **Defender Suite** | Deteksi serangan identitas, *brute-force/password spray*, *lateral movement*, dan eskalasi privilese secara *real-time*. | A.8.2, A.8.5, A.8.16 |
 | 7 | **Microsoft Defender for Cloud Apps (CASB)** | **Defender Suite** | *Shadow IT discovery*, tata kelola aplikasi OAuth pihak ketiga, kontrol sesi browser (*Conditional Access App Control*), dan integrasi kebijakan aplikasi cloud. | A.5.23, A.8.3, A.8.12 |
 | 8 | **Microsoft Defender for IoT (Enterprise IoT Security)** | **Defender Suite** | Pemantauan keamanan dan inventarisasi perangkat jaringan/IoT di kantor Gran Rubina (router, switch, access point, CCTV IP, printer). | A.7.1–A.7.4, A.8.20 |
-| 9 | **Microsoft Purview (Fitur E3: Manual Labels, Basic DLP, eDiscovery Standard)** | **M365 E3** | *Manual Sensitivity Labels* (`Public`, `Internal`, `Confidential`, `Restricted`), **Basic DLP** (Exchange, SharePoint, OneDrive), *Manual Retention Labels*, dan **eDiscovery Standard**. *(Catatan: Auto-labeling, Endpoint DLP, & Teams DLP memerlukan add-on Purview Suite).* | A.5.12, A.5.13, A.5.14, A.5.28, A.5.34, A.8.11, A.8.12 |
+| 9 | **Microsoft Purview (Fitur E3: Manual Labels, Basic DLP, eDiscovery Standard)** | **M365 E3** | *Manual Sensitivity Labels* (`Public`, `Internal`, `Confidential`), **Basic DLP** (Exchange, SharePoint, OneDrive), *Manual Retention Labels*, dan **eDiscovery Standard**. *(Catatan: Auto-labeling, Endpoint DLP, & Teams DLP memerlukan add-on Purview Suite).* | A.5.12, A.5.13, A.5.14, A.5.28, A.5.34, A.8.11, A.8.12 |
 | 10 | **Microsoft 365 Audit Standard** | **M365 E3** | *Unified Audit Log* terpusat untuk M365, Entra ID, SharePoint, OneDrive, dan Exchange dengan retensi bawaan **180 hari** (diekspor ke Azure Log Analytics untuk retensi ≥ 2 tahun). | Klausul 7.5.3, A.5.28, A.5.33, A.8.15 |
 | 11 | **Microsoft Azure Security & Governance Stack** | **Azure (Pay-As-You-Go)** | **Defender for Cloud** (CSPM), **Azure Monitor / Log Analytics / Sentinel** (kapasitas & retensi log >180 hari), **Azure Update Manager**, **Azure Backup**, **Azure Key Vault**, **VNet/NSG**, dan **Azure DevOps**. | A.5.3, A.8.4, A.8.6, A.8.13, A.8.14, A.8.17, A.8.20–A.8.22, A.8.25–A.8.32 |
 
@@ -53,7 +53,7 @@ Tabel berikut memetakan secara langsung **temuan gap utama dari `SMKI-00-FRM-4` 
 | **Klausul 9.1** | Belum ada hasil pengukuran 10 KPI periode pertama | **Microsoft Secure Score + Intune Compliance (E3) + Defender TVM + Azure Monitor** | Ekspor bulanan/kuartalan Secure Score, Exposure Score (<30), MFA %, dan Patching SLA %. |
 | **A.5.3 & A.8.2** | SoD belum tervalidasi sistem; akun privileged belum menggunakan PIM/JIT | **Entra ID P2 (PIM — Defender Suite) + Azure DevOps Branch Policy** | Log aktivasi JIT admin (PIM) dengan *approval* & alasan; *branch policy* min. 1 reviewer. |
 | **A.5.7** | Sumber intelijen ancaman & frekuensi reviu belum ditetapkan formal | **Microsoft 365 Defender Threat Analytics (Defender Suite) + MSRC/BSSN Feed** | Laporan *Threat Analytics* mingguan di Defender Portal & tindak lanjut kerentanan. |
-| **A.5.12 & A.5.13** | Belum ada *sensitivity label* default di M365 | **Microsoft Purview Manual Sensitivity Labels (E3)** *(Auto-labeling memerlukan add-on Purview Suite)* | Konfigurasi 4 label (`Public`, `Internal`, `Confidential`, `Restricted`) tersedia di Word/Excel/Teams/SharePoint. |
+| **A.5.12 & A.5.13** | Belum ada *sensitivity label* default di M365 | **Microsoft Purview Manual Sensitivity Labels (E3)** *(Auto-labeling memerlukan add-on Purview Suite)* | Konfigurasi 3 label (`Public`, `Internal`, `Confidential`) tersedia di Word/Excel/Teams/SharePoint. |
 | **A.5.18** | Reviu hak akses berkala belum memiliki log otomatis | **Entra ID P2 Access Reviews (Defender Suite)** | Laporan hasil *Access Review* kuartalan untuk grup admin, Azure, dan SharePoint klien. |
 | **A.5.23 & A.8.3** | Register layanan cloud & kontrol Shadow IT / pembatasan sharing M365 | **Defender for Cloud Apps (CASB — Defender Suite) + SharePoint External Sharing Policy (E3)** | Dashboard *Cloud Discovery* (Shadow IT), kebijakan OAuth app, dan blokir *anonymous sharing*. |
 | **A.5.24 – A.5.28** | Belum ada bukti triase insiden otomatis & prosedur bukti digital (*chain of custody*) | **Microsoft 365 Defender XDR (Defender Suite) + eDiscovery Standard & M365 Audit (E3)** | Tiket insiden XDR, log *Audit Search* & ekspor kasus eDiscovery Standard dengan hash integritas. |
@@ -159,17 +159,16 @@ Menutup gap **A.5.12, A.5.13, A.5.23, A.5.28, A.5.33, A.5.34, dan A.8.12** sesua
 
 ### 6.1 Sensitivity Labels & Data Classification (Microsoft Purview — Fitur E3: A.5.12, A.5.13)
 Buka **Microsoft Purview portal (`purview.microsoft.com`) > Information Protection > Labels**:
-1. Buat dan publikasikan 4 label klasifikasi resmi sesuai `GOV-POL-TK3I` & `PROC-04`:
+1. Buat dan publikasikan 3 label klasifikasi resmi:
    - `Public` (tanpa enkripsi)
    - `Internal` (**Default label** secara manual/kebijakan pengguna di Word/Excel/PowerPoint/SharePoint)
-   - `Confidential` (enkripsi + watermark + pembatasan akses internal/klien ber-NDA)
-   - `Restricted` (enkripsi ketat, larangan *copy/print/forward* eksternal untuk data kredensial & PII nasabah)
+   - `Confidential` (enkripsi + watermark + pembatasan akses internal/klien ber-NDA serta larangan *forward/sharing* eksternal tak terotorisasi untuk data kredensial & PII nasabah)
 2. *Catatan Lisensi:* M365 E3 mendukung **Manual Sensitivity Labeling** penuh. Fitur *Auto-Labeling* otomatis berbasis pemindaian konten membutuhkan add-on **Microsoft Purview Suite**.
 
 ### 6.2 Data Loss Prevention / DLP (Microsoft Purview — Fitur E3: A.8.12, A.5.34 UU PDP)
 1. Aktifkan kebijakan **Basic DLP** bawaan M365 E3 pada **Exchange Online, SharePoint Online, dan OneDrive for Business**.
-2. Konfigurasikan deteksi tipe informasi sensitif: **NIK KTP Indonesia, NPWP, Nomor Rekening/Kartu Kredit, API Keys/Credentials**, serta dokumen berlabel `Confidential` / `Restricted`.
-3. Aksi otomatis: **Block with override** (untuk `Confidential` dengan justifikasi bisnis) dan **Block tanpa override** (untuk `Restricted`/PII nasabah ke penerima eksternal tak dikenal).
+2. Konfigurasikan deteksi tipe informasi sensitif: **NIK KTP Indonesia, NPWP, Nomor Rekening/Kartu Kredit, API Keys/Credentials**, serta dokumen berlabel `Confidential`.
+3. Aksi otomatis: **Block with override** (untuk dokumen `Confidential` internal dengan justifikasi bisnis) dan **Block tanpa override** (untuk data PII nasabah/kredensial ke penerima eksternal tak dikenal).
 4. *Catatan Lisensi & Mitigasi Endpoint:* **Endpoint DLP** (blokir copy/upload langsung di Windows/macOS) dan **Teams Chat DLP** tidak termasuk di E3 + Defender Suite (butuh add-on *Purview Suite*). Sebagai mitigasi tanpa biaya tambahan, terapkan **USB Removable Storage Block** melalui Intune (`A.7.10`) dan **Web Content Filtering / App Control** melalui MDE P2 & CASB.
 
 ### 6.3 Defender for Cloud Apps (CASB — Defender Suite: A.5.23, A.8.3)
@@ -249,7 +248,7 @@ Saat Audit Internal (`Tri Novembinanto`) maupun Audit Sertifikasi ISO/IEC 27001:
 3. **Email, Phishing & Awareness (`Defender for O365 P2 & SafeDocs`)**:
    - Export hasil kampanye **Attack Simulation Training** (bukti Klausul 7.3 & A.6.3) serta status aktif *Safe Links*, *Safe Attachments*, dan *SafeDocs*.
 4. **Klasifikasi Data, DLP & Log (`Purview E3, Audit Standard & Log Analytics`)**:
-   - Screenshot 4 *Manual Sensitivity Labels* dan kebijakan DLP aktif (Exchange/SharePoint/OneDrive).
+   - Screenshot 3 *Manual Sensitivity Labels* (`Public`, `Internal`, `Confidential`) dan kebijakan DLP aktif (Exchange/SharePoint/OneDrive).
    - Export *Unified Audit Log* (180 hari), bukti integrasi ke *Azure Log Analytics* (retensi 2 tahun), dan sampel paket *eDiscovery Standard* (*Chain of Custody*).
 5. **Cloud, Kapasitas & KPI (`Azure & Defender XDR`)**:
    - Screenshot *Microsoft Secure Score* & *ISO 27001 Compliance Dashboard* di Defender for Cloud.
